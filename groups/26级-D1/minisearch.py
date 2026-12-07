@@ -56,7 +56,7 @@ def main(argv=None):
              "hits": [{"path": path, "count": n, "line": line} for path, n, line in hits]},
             ensure_ascii=False, indent=2))
     else:
-        print(searcher.format_hits(hits))
+        print(searcher.format_hits(hits, args.keyword))
     return 0 if hits else 1
 
 

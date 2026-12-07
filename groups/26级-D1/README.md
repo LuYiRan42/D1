@@ -1,155 +1,174 @@
-# minisearch + ask.py
+# 文档问答（minisearch + ask.py + 网页）
 
-三人合作的迷你全文检索工具：给一个目录建一张索引表，再按关键词查这张表。
-W3 在它上面加了一张「嘴」：把检索结果交给大模型，只按资料回答并标出处。
+一个跑在本地的小工具：把一摞 `.md` / `.txt` 建成本地索引，支持两种用法——
 
-- 组别：D1　｜　代码目录：`groups/26级-D1/`
-- 运行环境：Python 3.9 及以上（开发与实测在 3.12 上做的，代码没有用 3.9 之后的新语法），Windows + PowerShell
-- W2 只用标准库；W3 可选 `requests`——没装也能跑，会自动退回标准库 `urllib`
-- W3 起需要一个大模型 key（DeepSeek / 通义 / 智谱任选，OpenAI 兼容即可）
+- **查**：`minisearch.py search docs 关键词`，告诉你哪个文件出现几次、第一处原文长什么样；
+- **问**：`ask.py ask "结课报告每人几页？"`，先检索、再让大模型只看检索到的几行来回答，并标出处 `docs/xxx.md:12`，资料里没有就回「文档里没有」。
 
-## 目录结构
+结课阶段加了网页界面（`server.py` + `web/`）、离线兜底（`--no-llm`，没有 key 也能演示）和一套能重复跑的评测（20 条，`tools/eval_run.py`）。
+整个项目**只用 Python 标准库**，唯一可选的依赖是 `requests`（没装就走 `urllib`）。
+
+## 目录
 
 ```
 groups/26级-D1/
-├── minisearch.py     命令行入口（argparse + 调用下面两个模块）
-├── indexer.py        遍历目录、统计、生成索引
-├── searcher.py       查关键词、拼输出
-├── ask.py            W3：检索 + 调大模型 + 输出答案与出处
-├── api.md            W3：接口说明（输入/输出/退出码/错误）
-├── eval.md           W3：10 条评测题与真实输出
-├── 错误处理记录.md    W3：五条错误的实测输出（命令/退出码/stdout/stderr）
-├── 跑通记录.md       胡轩也照本 README 独立跑一遍的记录与提出的卡点
-├── README.md         本文件
-├── scope.md          这个工具做什么、不做什么
-├── tests.md          9 条测试与真实输出
-├── review.md         交叉互评记录
-├── requirements.txt  W3 依赖（requests，可选）
-├── tools/            开发辅助：验题、造素材、假模型、一键助手
-└── docs/             演示语料（含 scope.md 副本与两条边界素材）
+  minisearch.py      命令行入口：index / search
+  indexer.py         遍历目录、统计每个文件的路径/行数/词数/字数/高频词
+  searcher.py        读索引、按关键词计数排序
+  ask.py             检索 + 拼 Prompt + 调模型；就是网页背后的那个函数
+  server.py          网页服务（标准库 http.server）
+  web/               前端：index.html、style.css、app.js
+  tools/
+    eval_run.py      跑 eval.md 里的 20 条，判分，把结果写回去
+    check_eval.py    只检查评测表格式对不对（旧脚本）
+    wizard.py        建索引 / 自测的老交互脚本（旧）
+  tests/
+    test_minisearch.py   12 条单测，一条命令跑完
+    fixtures/            空文件、GBK 文件
+  docs/              语料：三份任务书 + 常见问题 + notes/scope/intro
+  index.json         索引产物（已提交，换机器要重建）
+  api.md             接口说明：CLI 的 JSON 输出、网页的两个 HTTP 接口
+  eval.md            20 条评测 + 判分口径 + 结果
+  runbook.md         交接用：另一组照着做，从零跑到网页能问
+  scope.md tests.md review.md 错误处理记录.md 跑通记录.md   前几周的过程文档
 ```
 
-测试素材放在 `tests/fixtures/`。
-
-## W2：三条命令
-
-在 `groups/26级-D1/` 下执行：
+## 5 分钟跑起来（Windows PowerShell）
 
 ```powershell
-python minisearch.py index docs              # 建索引，写出 index.json
-python minisearch.py search docs python      # 查关键词
-python minisearch.py index docs --top 10     # 每个文件保留 10 个高频词（默认 5）
-python minisearch.py index docs --json       # 给程序读：只打印一个 JSON 对象
-python minisearch.py search docs python --json
+cd groups\26级-D1
+
+# 1) 建索引（已经提交了 index.json，改过 docs/ 才需要重建）
+python minisearch.py index docs
+
+# 2) 查（不用联网）
+python minisearch.py search docs 索引
+
+# 3) 问，两种模式
+python ask.py ask "现场会抽几行代码来讲？" --no-llm    # 离线抽取式，不联网
+$env:LLM_API_KEY="你的key"                             # 在线，走大模型
+$env:LLM_BASE_URL="https://api.deepseek.com"
+$env:LLM_MODEL="deepseek-chat"
+python ask.py ask "现场会抽几行代码来讲？"
+
+# 4) 网页
+python server.py            # 浏览器打开 http://127.0.0.1:8000/
+python server.py --port 8080
+
+# 5) 测试与评测
+python -m unittest discover -s tests -v    # 12 条单测，不联网
+python tools/eval_run.py --no-llm          # 20 条评测，离线
+python tools/eval_run.py --write           # 20 条评测，真调模型，结果写回 eval.md
 ```
 
-`index.json` 固定放在**脚本所在目录**，`docs/` 也相对脚本目录解析，
-所以不在这个目录里也能跑，输出里的路径仍然是 `docs/notes.txt: 2` 这种相对形式：
+没有 `python` 命令的机器，用 `py` 或 `开始.bat` 里的菜单。
 
-```powershell
-cd C:\
-python D:\D1\groups\26级-D1\minisearch.py search docs python
-```
-
-真实输出（`python minisearch.py index docs`）：
+## 真实输出
 
 ```
-索引 4 个文件 → index.json
-```
-
-`docs/` 里有 5 个文件，其中 `docs/gbk.txt` 是 GBK 编码，读不了会被跳过，
-**所以显示 4 个**，stderr 会多一行警告：
-
-```
+> python minisearch.py index docs
+索引 8 个文件 → index.json
 警告：跳过 docs\gbk.txt(UnicodeDecodeError)
+
+> python minisearch.py search docs 索引
+docs/常见问题.md: 8
+  组里三个人踩过的坑，按「准备环境 → 建索引 → 检索 → 问模型 → 网页 → 评测 → 提交」排。
+docs/任务书-W2-组队与索引.md: 4
+  git commit -m "W2-D1: 索引与检索"
+docs/scope.md: 3
+  - 空文件正常索引，记 0 行 0 词 0 字
+...
+
+> python minisearch.py search docs 量子
+没有找到 "量子"          （退出码 1）
+
+> python ask.py ask "现场会抽几行代码来讲？"
+现场会抽 3 行代码来讲。出处：docs/任务书-结课-交付.md:47
+
+来源：docs/任务书-结课-交付.md:47、docs/任务书-结课-交付.md:62
+
+> python ask.py ask "现场会抽几行代码来讲？" --no-llm
+现场随机抽 3 行代码，讲不清就重做。（摘自 docs/任务书-结课-交付.md:47）
+
+来源：docs/任务书-结课-交付.md:47、docs/任务书-结课-交付.md:62、docs/任务书-W2-组队与索引.md:145
 ```
 
-跳过不算失败，退出码仍是 `0`；被跳过的文件不会出现在 `index.json` 里。
-
-真实输出（`python minisearch.py search docs python`）：
-
-```
-docs/notes.txt: 2
-  python 处理文件
-docs/scope.md: 1
-  - 一个目录（可以有任意层子目录），例如 `python minisearch.py index docs`
-```
-
-真实输出（`python minisearch.py search docs python --json`）：
+`--json` 给程序读：
 
 ```json
 {
-  "command": "search",
-  "root": "docs",
-  "keyword": "python",
-  "count": 2,
-  "hits": [
-    {"path": "docs/notes.txt", "count": 2, "line": "python 处理文件"},
-    {"path": "docs/scope.md", "count": 1, "line": "- 一个目录（可以有任意层子目录），例如 `python minisearch.py index docs`"}
-  ]
+  "question": "网页默认开在哪个地址？",
+  "answer": "- 起网页：`python server.py`，默认地址 `http://127.0.0.1:8000/`。（摘自 docs/常见问题.md:51）",
+  "sources": ["docs/常见问题.md:51", "docs/任务书-W2-组队与索引.md:46", "docs/常见问题.md:14"],
+  "latency": 0.0,
+  "tokens": null,
+  "mode": "extractive"
 }
 ```
 
-`--json` 时 stdout 只有那一个 JSON 对象，提示与警告一律走 stderr；退出码与文本模式相同。
+在线时 `tokens` 是 `{"prompt": 812, "completion": 46}` 这种；离线时是 `null`，`mode` 是 `"extractive"`。
 
-## W3：ask.py
+## 它是怎么回答的
 
-```powershell
-$env:LLM_API_KEY="你的key"
-$env:LLM_BASE_URL="https://api.deepseek.com"   # 可选
-$env:LLM_MODEL="deepseek-chat"                 # 可选
+1. 读 `index.json`，拿不到就提示先跑 `minisearch.py index docs/`。
+2. 把问题切成「英文词 + 中文两字组合」，丢掉「什么/怎么/多少」这类不承载信息的组合。
+3. 问题里点名了 `docs/常见问题.md` 这种文件，就只在这个文件里找；点名的文件不在索引里，直接判定「文档里没有」。
+4. 每个候选行按**命中词的稀有程度**加权打分（越少见的词越值钱），取前 3 行，同一文件最多 2 行；再强行补一条「最罕见那个词命中的最好的一行」，防止答案被常见的「报告」「结课」挤出去。
+5. 一行都没命中 → 直接回「文档里没有」，**不发请求**（省一次调用，也不给模型编的机会）。
+6. 命中 → 把 3 行原文连同 `文件:行号` 拼进 Prompt，要求模型只根据资料回答、每个结论标出处、资料没有就说「文档里没有」。
+7. 模型超时或 5xx 重试一次；401/429 直接报错不重试；返回空内容给出提示。
 
-python ask.py ask "典型使用场景是什么？"
-python ask.py ask "典型使用场景是什么？" --json
-python ask.py ask "典型使用场景是什么？" --offline   # 不联网，只打印将要发送的 Prompt
-```
+## 网页
 
-`--offline` 用来检查 Prompt 拼得对不对：把将要发给模型的内容原样打印出来，
-但**不读 key、不发请求、不花钱**，改 Prompt 时先看它最省事。
+`python server.py` 起一个本地服务，默认只监听 `127.0.0.1`（别人连不上，也不对外暴露 key 的使用）。
 
-没装 `requests` 不影响使用：`ask.py` 会自动退回标准库 `urllib`，回答、退出码、
-错误提示都和装了的时候一样，只在 stderr 多一行提示。装上更好（`pip install -r requirements.txt`），
-超时和异常分类更细。
+| 接口 | 方法 | 说明 |
+|---|---|---|
+| `/` | GET | 页面 |
+| `/api/status` | GET | 索引文件数、语料目录、当前模式（`llm` / `extractive`） |
+| `/api/ask` | POST | `{"question": "...", "top_k": 3}` → `{answer, sources, latency, tokens, mode}` |
 
-真实输出：
+- 没有 `LLM_API_KEY` 时页面自动显示「离线抽取」，照样能问、能演示，只是答案是从原文里摘的句子。
+- `index.json` 改过不用重启，服务按修改时间自动重读。
+- 想给同组的人看，`python server.py --host 0.0.0.0 --port 8080`，然后把 `http://你的IP:8080/` 发过去（本机防火墙要放行）。
 
-```
-典型使用场景是：作业写完了想确认「某个词到底在哪个文件里出现过」，或者「哪份文档里出现得最多」。(docs/scope.md:8)
+## 评测结果
 
-来源：docs/scope.md:8、docs/scope.md:25
-```
+20 条 = 12 条能答 + 5 条该拒答 + 3 条边界，题目、期望、逐条判定都在 [eval.md](eval.md)。
 
-流程：读 `index.json` → 关键词检索取前 3 行 → 与 `file:line` 一起拼进 Prompt → 调 chat completions
-→ 输出答案与来源；**检索零命中时直接回答「文档里没有」，不调用模型**。
+| 跑法 | 能答 | 拒答 | 边界 | 平均延迟 |
+|---|---|---|---|---|
+| 在线（glm-4-flash） | 9/12 = 75% | 5/5 = 100% | 2/3 | 1.74 秒 |
+| 离线（`--no-llm`） | 9/12 = 75% | 3/5 = 60% | 2/3 | 0.32 秒 |
 
-接口、错误码见 [`api.md`](api.md)；五条错误的实测输出（命令、退出码、stdout/stderr 分栏）见
-[`错误处理记录.md`](错误处理记录.md)；10 条评测见 [`eval.md`](eval.md)。
-
-评测想自己复跑一遍：配好 `LLM_API_KEY` 后在本目录执行 `python tools\wizard.py`，选第 2 步，
-脚本会真调模型把 10 条题重新跑一遍，生成 `eval-filled.md`（表格填好的版本）和 `评测输出.txt`（原始输出）。
-没有 key 时可以先跑 `python tools\check_eval.py eval.md index.json`，只验证「期望出处能不能被检索命中」，不花钱。
-
-## 评测（测出来的结论）
-
-10 条：5 条能答、3 条该拒答、2 条边界。每条都带 `file:line` 出处。
-
-```powershell
-python tools\check_eval.py eval.md index.json   # 只验检索，不花钱
-python tools\wizard.py                          # 1 准备 / 2 评测 / 3 错误处理
-```
+两种跑法能答的数一样，说明**掉分不在模型，在检索**：没过的 #1「每人几页」#5「汇报多长时间」#9「index.json 用什么参数」#20，都是那一行没被搜进前 3，模型按规则回了「文档里没有」——它没编，是检索没找到。离线模式拒答只有 3/5，因为「检索到了但资料不够」这种情况只有模型读得出来，抽取式判断不了。
 
 ## 退出码
 
-| 退出码 | 含义 |
-| --- | --- |
-| `0` | 成功：索引写好了 / 搜索有命中 / 问题得到回答或正确拒答 |
-| `1` | 目录不存在、还没建索引、没有命中、缺 key、网络或模型报错 |
-| `2` | 参数错误（`argparse` 自动给出） |
+| 码 | 含义 |
+|---|---|
+| 0 | 正常 |
+| 1 | 目录不存在 / 没建索引 / 没匹配到 / 缺 key / 调用失败 / 端口被占 |
+| 2 | 参数不对（关键词为空、页面端口参数非法、问题超过 500 字） |
 
 ## 已知限制
 
-- 中文不做分词，`top_words` 只到单字：英文/数字按词统计，中文每个字算一条，`words` 仍按空白切分。`search` 用子串包含，中文词组能查。
-- 只索引 `.md` 和 `.txt`，非 UTF-8 文件跳过并在 stderr 警告，不中断。
-- 检索是「中文两字组合 + 命中行数」排序，不是向量检索；换个说法可能搜不到。
-- 每类资料只取前 3 行，答案跨段落时可能漏。
-- 大目录全量读进内存；`index.json` 固定在脚本目录，与当前工作目录无关。
+- 中文不分词（W2 定的：不引第三方分词库），所以「几页」对不上「4 页」这种换说法，检索会漏；这是 #1 #5 #9 没过的根因。
+- 只索引 `.md` / `.txt`；PDF、Word 要先转。
+- 检索是关键词加权，不是向量检索，同义改写能力有限。
+- 一条回答只看 3 行原文，跨多个文件才能拼出的结论答不了。
+- 大目录是一次性全读进内存的；几万个文件会慢，本项目用不到那么大。
+
+## 文档分工
+
+- [api.md](api.md)：CLI 参数、JSON 输出字段、两个 HTTP 接口的请求/响应。
+- [eval.md](eval.md)：20 条评测、判分口径、真实结果、已知限制。
+- [runbook.md](runbook.md)：另一组从零跑到能问的全过程，含常见报错。
+- [tests.md](tests.md) / [review.md](review.md) / [错误处理记录.md](错误处理记录.md) / [跑通记录.md](跑通记录.md)：前几周的过程记录。
+- [scope.md](scope.md)：第一周定的范围与不做什么。
+
+## 提交约定
+
+- 分支：`final-d1`；提交信息前缀 `Final-D1:`；一个功能一个提交。
+- **不提交**：`LLM_API_KEY`、`.env`、任何本机绝对路径（`C:\Users\...`）。
+- `index.json` 要提交（别人拿到就能直接搜，不用先建索引）。

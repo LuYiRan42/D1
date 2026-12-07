@@ -1,5 +1,14 @@
 # tests.md — 8 条测试与真实输出
 
+> **现在怎么跑**：这 8 条已经写成单测，一条命令跑完，不联网：
+>
+> ```powershell
+> python -m unittest discover -s tests -v     # Ran 12 tests / OK
+> ```
+>
+> 文件在 `tests/test_minisearch.py`（8 条 + 4 条补充：中文按单字统计、索引可复跑、英文不区分大小写、命令行搜不到退出码 1）。
+> 下面是 W2 当周的手工记录，**保留原样当证据**，当时 `docs/` 只有 4 个可索引文件，现在有 8 个（多了三份任务书和 `常见问题.md`），所以今天重跑 `index` 会看到 `索引 8 个文件 → index.json`，其余输出一致。
+
 测试环境：Windows 11 + PowerShell，Python 3.12.14，仓库 `groups/26级-D1/`。
 下面每条的「实际输出」都是**从终端整段复制**的，不是手打的。命令都在 `groups/26级-D1/` 下执行。
 

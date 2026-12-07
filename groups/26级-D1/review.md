@@ -37,7 +37,7 @@ index = {"root": root.resolve().as_posix(), "files": files}
 `root.resolve()` 把 `docs` 变成了绝对路径。于是提交进仓库的 `index.json` 长这样：
 
 ```json
-"root": "C:/Users/NiShh/Desktop/XiW/groups/26级-D2/docs"
+"root": "<对方电脑上的绝对路径>/项目/groups/26级-D2/docs"
 ```
 
 **他们自己的 README 写的是相对路径。** `groups/26级-D2/README.md:20-22` 的字段示例是：

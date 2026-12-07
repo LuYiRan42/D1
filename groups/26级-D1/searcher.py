@@ -36,9 +36,9 @@ def search(index, keyword, base=None):
     return hits
 
 
-def format_hits(hits):
+def format_hits(hits, keyword=""):
     if not hits:
-        return "没有找到"
+        return f'没有找到 "{keyword}"' if keyword else "没有找到"
 
     out = []
     for path, n, line in hits:
