@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文档问答 · D1</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>文档问答</h1>
+    <p class="sub">把自己的文档建成索引，问一句，答案带出处。W2 的检索 + W3 的大模型，接在一个网页上。</p>
+    <div class="status" id="status">正在读取索引…</div>
+  </header>
+
+  <form id="ask-form" autocomplete="off">
+    <label class="sr-only" for="question">问题</label>
+    <div class="row">
+      <input id="question" name="question" maxlength="500"
+             placeholder="例如：结课报告每人几页？">
+      <button id="submit" type="submit">提问</button>
+    </div>
+    <p class="hint">回车也能发。答案只来自 <code>docs/</code> 里的文档，资料里没有会直接说「文档里没有」。</p>
+  </form>
+
+  <section class="examples">
+    <span>试试：</span>
+    <button type="button" class="chip">结课报告每人几页？</button>
+    <button type="button" class="chip">index.json 用什么参数写？</button>
+    <button type="button" class="chip">补交周只补哪几周？</button>
+    <button type="button" class="chip">答疑找谁？</button>
+  </section>
+
+  <section id="result" class="card" hidden>
+    <div class="answer" id="answer"></div>
+    <div class="sources" id="sources"></div>
+    <div class="meta" id="meta"></div>
+  </section>
+
+  <section id="error" class="card error" hidden></section>
+
+  <footer>
+    <span>minisearch · groups/26级-D1</span>
+    <span id="footer-mode"></span>
+  </footer>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
