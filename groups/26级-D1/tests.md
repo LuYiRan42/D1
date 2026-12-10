@@ -15,7 +15,7 @@
 ## 先准备素材（只做一次）
 
 ```powershell
-cd D:\D1\groups\26级-D1
+cd 你的仓库\groups\26级-D1
 New-Item -ItemType Directory -Path docs\guide, tests\fixtures -Force
 @("# 入门", "minisearch 是一个迷你全文检索工具。") | Out-File docs\guide\intro.md -Encoding utf8
 @("python 处理文件", "python 也可以写脚本来统计") | Out-File docs\notes.txt -Encoding utf8
@@ -237,7 +237,7 @@ D2 在 `review.md` 里提过：在 `docs/` 子目录里执行 `python ../minisea
 
 ```powershell
 cd C:\
-python D:\D1\groups\26级-D1\minisearch.py search docs python
+python 你的仓库\groups\26级-D1\minisearch.py search docs python
 echo "exit=$LASTEXITCODE"
 ```
 

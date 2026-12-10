@@ -6,6 +6,7 @@
 """
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -126,9 +127,12 @@ class TestSearch(TempCorpus):
 
     def test_cli_exit_code_when_nothing_found(self):
         """用例 8（命令行侧）：搜不到退出码 1。"""
+        # 子进程默认按系统 locale 编码输出（中文 Windows 是 GBK），这里强制它说 UTF-8；
+        # 否则 text=True + encoding="utf-8" 解码时会抛 UnicodeDecodeError，拿到的 stdout 是 None。
         proc = subprocess.run(
             [sys.executable, str(ROOT / "minisearch.py"), "search", "docs", "量子"],
-            cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8")
+            cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8",
+            env={**os.environ, "PYTHONIOENCODING": "utf-8"})
         self.assertEqual(proc.returncode, 1)
         self.assertIn("没有找到", proc.stdout)
 

@@ -56,7 +56,7 @@ index = {"root": root.resolve().as_posix(), "files": files}
 
 用户看到的是「这个词不存在」，不是「索引路径不对」；脚本拿到的退出码还是 0，没法靠它判断是搜空了还是索引坏了。
 
-我们实测过——把 `groups/26级-D2/` 原样拷到 `D:\社团\_check\d2verify`，不重新建索引：
+我们实测过——把 `groups/26级-D2/` 原样拷到仓库外的一个临时目录，不重新建索引：
 
 ```
 $ python minisearch.py search "python"
@@ -132,7 +132,7 @@ print(f"{record['path']}: {count}")
 - `ask.py` 用 `HERE = Path(__file__).resolve().parent` 定位 `index.json` 和 `docs/`。
 
 实测：在 `groups/26级-D1/docs/`、在 `C:\` 下分别执行
-`python D:\D1\groups\26级-D1\minisearch.py search docs python`，都正常输出
+`python 你的仓库\groups\26级-D1\minisearch.py search docs python`，都正常输出
 
 ```
 docs/notes.txt: 2
