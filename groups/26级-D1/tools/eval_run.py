@@ -88,7 +88,9 @@ def judge(row_type, expected, answer, sources):
     if missing:
         return False, "缺要点：" + "、".join(missing[:3])
     if refs:
-        hit = [r for r in refs if any(s == r or s.startswith(r) for s in sources)]
+        # 出处要精确到行：s == r，或 s 是「r + 冒号 + 行号」。
+        # 直接用 startswith(r) 会让 docs/a.md:1 误配 docs/a.md:16，假通过。
+        hit = [r for r in refs if any(s == r or s.startswith(r + ":") for s in sources)]
         if not hit:
             return False, f"出处没对上（要 {'/'.join(refs[:2])}）"
     return True, "要点齐、出处对"
@@ -145,9 +147,14 @@ def render_table(header, rows, results):
     for cells in rows:
         no = cells[0]
         r = by_no.get(no)
-        actual = cell(r["answer"], 44) if r else "—"
-        verdict = ("过" if r["pass"] else "没过") if r else "—"
-        latency = f"{r['latency']:.1f}s" if r and r["latency"] is not None else "—"
+        # 没跑的行走 --only 时，保留表里原有的「实际 / 判定 / 延迟」，不要冲成 —
+        prev = (cells + ["", "", ""])[4:7]
+        actual = cell(r["answer"], 44) if r else (prev[0] or "—")
+        verdict = ("过" if r["pass"] else "没过") if r else (prev[1] or "—")
+        if r:
+            latency = f"{r['latency']:.1f}s" if r["latency"] is not None else "—"
+        else:
+            latency = prev[2] or "—"
         base = (cells + ["", "", ""])[:4]
         out.append("| " + " | ".join(base + [actual, verdict, latency]) + " |")
     return out
@@ -195,9 +202,13 @@ def main(argv=None):
     text = EVAL_MD.read_text(encoding="utf-8")
     before, header, rows, after = parse_table(text)
 
+    all_rows = rows                  # --only 只影响「跑哪些」，写回仍按整表来
     wanted = {s.strip() for s in args.only.split(",") if s.strip()}
     if wanted:
         rows = [r for r in rows if r[0] in wanted]
+        if not rows:
+            print(f"--only 没对上任何编号：{args.only}", file=sys.stderr)
+            return 2
 
     print(f"解析到 {len(rows)} 条评测，模式：{'离线抽取' if args.no_llm else '调模型'}")
     if args.dry_run:
@@ -234,7 +245,10 @@ def main(argv=None):
               latency=stats["avg_latency"], **stats))
 
     if args.write:
-        table = render_table(header, rows, results)
+        if wanted:
+            print(f"注意：--only 只跑了 {len(rows)} 条，写回时其余行保留原结果；结果段只统计跑过的行",
+                  file=sys.stderr)
+        table = render_table(header, all_rows, results)
         keep = []
         for line in after:
             if line.startswith("## 结果"):

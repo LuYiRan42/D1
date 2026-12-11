@@ -121,6 +121,11 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, UnicodeDecodeError):
             self.send_json({"error": "请求体不是合法 JSON"}, HTTPStatus.BAD_REQUEST)
             return
+        if not isinstance(payload, dict):
+            # 数组、字符串也是合法 JSON，但没有 .get；不拦会抛 AttributeError，连接被直接关掉
+            self.send_json({"error": "请求体必须是 JSON 对象，例如 {\"question\": \"结课报告几页\"}"},
+                           HTTPStatus.BAD_REQUEST)
+            return
 
         question = str(payload.get("question", "")).strip()
         if not question:

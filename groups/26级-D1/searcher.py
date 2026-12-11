@@ -7,7 +7,10 @@ def search(index, keyword, base=None):
     base：可选的根目录。index 里存的是相对路径（如 docs），
     传了 base 就按 base 去读文件，显示路径仍然是 docs/xxx.md 这种相对形式。
     """
-    key = keyword.lower()
+    if not str(keyword).strip():
+        # 空关键词 count("") 等于「长度 + 1」，会把每个文件都算成命中
+        return []
+    key = str(keyword).lower()
     shown_root = str(index["root"]).rstrip("/\\")
     root = Path(shown_root)
     if base is not None and not root.is_absolute():

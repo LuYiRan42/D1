@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -28,8 +29,15 @@ def main(argv=None):
 
     if args.command == "index":
         data = indexer.build_index(args.root, args.top)
-        with open(INDEX_PATH, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2, sort_keys=True)
+        # 先写临时文件再原子替换：中途被打断也不会留下半截 index.json
+        tmp = INDEX_PATH.with_name(INDEX_PATH.name + ".tmp")
+        try:
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=2, sort_keys=True)
+            os.replace(tmp, INDEX_PATH)
+        finally:
+            if tmp.exists():
+                tmp.unlink()
         if args.json:
             print(json.dumps(
                 {"command": "index", "root": args.root, "index": "index.json",
@@ -47,7 +55,13 @@ def main(argv=None):
         print("关键词不能为空", file=sys.stderr)
         return 2
 
-    data = json.loads(INDEX_PATH.read_text(encoding="utf-8"))
+    try:
+        data = json.loads(INDEX_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        # 索引损坏（手动改过、写到一半断电、编码不对）时给中文提示，不要甩 traceback
+        print(f"index.json 读取失败：{exc}", file=sys.stderr)
+        print("         重新建索引：python minisearch.py index docs/", file=sys.stderr)
+        return 1
     hits = searcher.search(data, args.keyword, base=INDEX_PATH.parent)
     if args.json:
         print(json.dumps(

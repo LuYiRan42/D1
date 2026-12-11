@@ -127,9 +127,16 @@ def _target_files(index, question):
     if not named:
         return None
     known = [item["path"].replace("\\", "/") for item in index.get("files", [])]
+    shown_root = str(index.get("root", "")).replace("\\", "/").strip("/")
     keep = set()
     for name in named:
-        want = name.replace("\\", "/").lstrip("./")
+        want = name.replace("\\", "/")
+        if want.startswith("./"):
+            want = want[2:]
+        # 用户常照文档写完整路径（docs/常见问题.md），而索引里存的是相对根目录的路径；
+        # 不剥掉这层前缀，点名的文件会被当成「不在索引里」直接拒答
+        if shown_root and want.startswith(shown_root + "/"):
+            want = want[len(shown_root) + 1:]
         hit = [p for p in known
                if p == want or p.endswith("/" + want) or Path(p).name == want]
         if not hit:
