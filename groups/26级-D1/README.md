@@ -129,8 +129,17 @@ docs/scope.md: 3
 | `/api/ask` | POST | `{"question": "...", "top_k": 3}` → `{answer, sources, latency, tokens, mode}` |
 
 - 没有 `LLM_API_KEY` 时页面自动显示「离线抽取」，照样能问、能演示，只是答案是从原文里摘的句子。
+- key 只从环境变量读（`LLM_API_KEY`，可选 `LLM_BASE_URL` / `LLM_MODEL`），**要在启动 `server.py` 之前设好**，页面里没有输入框；改了 key 必须重启服务。
 - `index.json` 改过不用重启，服务按修改时间自动重读。
 - 想给同组的人看，`python server.py --host 0.0.0.0 --port 8080`，然后把 `http://你的IP:8080/` 发过去（本机防火墙要放行）。
+
+## 怎么用自己的文件
+
+1. 把 `.md` / `.txt` 放进 `docs/`（也可以放别的目录）；
+2. 重建索引：`python minisearch.py index docs`（换目录就 `python minisearch.py index 你的目录`）；
+3. 网页刷新即生效（不用重启），命令行立刻生效。
+
+只认 UTF-8 的 `.md` / `.txt`：PDF / Word 要先转文本，非 UTF-8 的文件会被跳过并打印警告（`docs/gbk.txt` 就是例子）；网页没有上传入口，`server.py` 也没有 `--root` 参数，语料目录来自 `index.json` 里的 `root` 字段。
 
 ## 评测结果
 
