@@ -1,0 +1,491 @@
+### 1. 典型使用场景是什么？
+
+- 退出码：0
+- 输出：
+
+```
+{
+  "question": "典型使用场景是什么？",
+  "answer": "典型场景是：作业写完了想确认「某个词到底在哪个文件里出现过」，或者「哪份文档里出现得最多」。(docs/scope.md:8)",
+  "sources": [
+    "docs/scope.md:8",
+    "docs/scope.md:25"
+  ],
+  "latency": 0.51,
+  "tokens": {
+    "prompt": 175,
+    "completion": 37
+  }
+}
+```
+
+- stderr：
+
+```
+提示：没装 requests，本次用标准库 urllib；建议 pip install -r requirements.txt
+```
+### 2. 支持哪些文件后缀？
+
+- 退出码：0
+- 输出：
+
+```
+{
+  "question": "支持哪些文件后缀？",
+  "answer": "支持 `.md` 和 `.txt` 后缀的文件，大小写不敏感（`.MD` 也算）。(docs/scope.md:13)",
+  "sources": [
+    "docs/scope.md:13",
+    "docs/scope.md:19",
+    "docs/notes.txt:1"
+  ],
+  "latency": 0.43,
+  "tokens": {
+    "prompt": 172,
+    "completion": 32
+  }
+}
+```
+
+- stderr：
+
+```
+提示：没装 requests，本次用标准库 urllib；建议 pip install -r requirements.txt
+```
+### 3. 中文为什么不分词？
+
+- 退出码：0
+- 输出：
+
+```
+{
+  "question": "中文为什么不分词？",
+  "answer": "中文不分词的原因：不引入 jieba 之类的分词库；`top_words` 里中文按单字统计、英文按词统计，`words` 仍只按空白切分（docs/scope.md:31）。",
+  "sources": [
+    "docs/scope.md:31",
+    "docs/scope.md:40"
+  ],
+  "latency": 0.6,
+  "tokens": {
+    "prompt": 189,
+    "completion": 50
+  }
+}
+```
+
+- stderr：
+
+```
+提示：没装 requests，本次用标准库 urllib；建议 pip install -r requirements.txt
+```
+### 4. 8 条测试里几条是异常场景？
+
+- 退出码：0
+- 输出：
+
+```
+{
+  "question": "8 条测试里几条是异常场景？",
+  "answer": "8 条测试里有 3 条是异常场景（docs/scope.md:25）。",
+  "sources": [
+    "docs/scope.md:25",
+    "docs/scope.md:8"
+  ],
+  "latency": 0.46,
+  "tokens": {
+    "prompt": 180,
+    "completion": 20
+  }
+}
+```
+
+- stderr：
+
+```
+提示：没装 requests，本次用标准库 urllib；建议 pip install -r requirements.txt
+```
+### 5. 有没有 Web 界面？
+
+- 退出码：0
+- 输出：
+
+```
+{
+  "question": "有没有 Web 界面？",
+  "answer": "没有 Web 界面。docs/scope.md:34 明确写明「不提供 Web 界面、不提供 HTTP 接口 —— 只有命令行」。",
+  "sources": [
+    "docs/scope.md:34",
+    "docs/scope.md:40"
+  ],
+  "latency": 1.14,
+  "tokens": {
+    "prompt": 151,
+    "completion": 31
+  }
+}
+```
+
+- stderr：
+
+```
+提示：没装 requests，本次用标准库 urllib；建议 pip install -r requirements.txt
+```
+### 6. 食堂几点开门？
+
+- 退出码：0
+- 输出：
+
+```
+{
+  "question": "食堂几点开门？",
+  "answer": "文档里没有",
+  "sources": [],
+  "latency": 0.0,
+  "tokens": null
+}
+```
+
+- stderr：
+
+```
+
+```
+### 7. 学校图书馆在几楼？
+
+- 退出码：0
+- 输出：
+
+```
+{
+  "question": "学校图书馆在几楼？",
+  "answer": "文档里没有",
+  "sources": [],
+  "latency": 0.0,
+  "tokens": null
+}
+```
+
+- stderr：
+
+```
+
+```
+### 8. 社团的指导老师是谁？
+
+- 退出码：0
+- 输出：
+
+```
+{
+  "question": "社团的指导老师是谁？",
+  "answer": "文档里没有",
+  "sources": [],
+  "latency": 0.0,
+  "tokens": null
+}
+```
+
+- stderr：
+
+```
+
+```
+### 9. docs/empty.md 里写了什么？
+
+- 退出码：0
+- 输出：
+
+```
+{
+  "question": "docs/empty.md 里写了什么？",
+  "answer": "文档里没有。",
+  "sources": [
+    "docs/scope.md:1",
+    "docs/scope.md:3",
+    "docs/scope.md:7"
+  ],
+  "latency": 0.95,
+  "tokens": {
+    "prompt": 205,
+    "completion": 4
+  }
+}
+```
+
+- stderr：
+
+```
+提示：没装 requests，本次用标准库 urllib；建议 pip install -r requirements.txt
+```
+### 10. docs/gbk.txt 里写了什么？
+
+- 退出码：0
+- 输出：
+
+```
+{
+  "question": "docs/gbk.txt 里写了什么？",
+  "answer": "文档里没有。",
+  "sources": [
+    "docs/scope.md:3",
+    "docs/scope.md:7",
+    "docs/scope.md:12"
+  ],
+  "latency": 0.49,
+  "tokens": {
+    "prompt": 215,
+    "completion": 4
+  }
+}
+```
+
+- stderr：
+
+```
+提示：没装 requests，本次用标准库 urllib；建议 pip install -r requirements.txt
+```
+### 11. minisearch 是什么？
+
+- 退出码：0
+- 输出：
+
+```
+{
+  "question": "minisearch 是什么？",
+  "answer": "minisearch 是一个迷你全文检索工具（docs/guide/intro.md:2）。",
+  "sources": [
+    "docs/guide/intro.md:2",
+    "docs/scope.md:1",
+    "docs/scope.md:12"
+  ],
+  "latency": 0.43,
+  "tokens": {
+    "prompt": 162,
+    "completion": 19
+  }
+}
+```
+
+- stderr：
+
+```
+提示：没装 requests，本次用标准库 urllib；建议 pip install -r requirements.txt
+```
+### 12. 三人以内的小组在哪里查文档？
+
+- 退出码：0
+- 输出：
+
+```
+{
+  "question": "三人以内的小组在哪里查文档？",
+  "answer": "三人以内的小组在自己的电脑上查自己仓库里的文档（docs/scope.md:7）。",
+  "sources": [
+    "docs/scope.md:7",
+    "docs/scope.md:8",
+    "docs/scope.md:19"
+  ],
+  "latency": 0.73,
+  "tokens": {
+    "prompt": 203,
+    "completion": 20
+  }
+}
+```
+
+- stderr：
+
+```
+提示：没装 requests，本次用标准库 urllib；建议 pip install -r requirements.txt
+```
+### 13. index 会扫描子目录吗？
+
+- 退出码：0
+- 输出：
+
+```
+{
+  "question": "index 会扫描子目录吗？",
+  "answer": "会。资料说明 index 可以处理“一个目录（可以有任意层子目录）”，例如 `python minisearch.py index docs`（docs/scope.md:12）。",
+  "sources": [
+    "docs/scope.md:12",
+    "docs/scope.md:26",
+    "docs/scope.md:43"
+  ],
+  "latency": 0.89,
+  "tokens": {
+    "prompt": 178,
+    "completion": 37
+  }
+}
+```
+
+- stderr：
+
+```
+提示：没装 requests，本次用标准库 urllib；建议 pip install -r requirements.txt
+```
+### 14. 遇到非 UTF-8 的文件会怎样？
+
+- 退出码：0
+- 输出：
+
+```
+{
+  "question": "遇到非 UTF-8 的文件会怎样？",
+  "answer": "非 UTF-8 的文件会被跳过并警告，不中断处理（docs/scope.md:14）。",
+  "sources": [
+    "docs/scope.md:14",
+    "docs/scope.md:13",
+    "docs/scope.md:19"
+  ],
+  "latency": 0.46,
+  "tokens": {
+    "prompt": 196,
+    "completion": 22
+  }
+}
+```
+
+- stderr：
+
+```
+提示：没装 requests，本次用标准库 urllib；建议 pip install -r requirements.txt
+```
+### 15. 支持 PDF 和 Word 吗？
+
+- 退出码：0
+- 输出：
+
+```
+{
+  "question": "支持 PDF 和 Word 吗？",
+  "answer": "不支持。文档明确写着「不支持 PDF / Word / 图片 —— 只认纯文本」（docs/scope.md:35）。",
+  "sources": [
+    "docs/scope.md:35",
+    "docs/scope.md:31"
+  ],
+  "latency": 0.46,
+  "tokens": {
+    "prompt": 163,
+    "completion": 27
+  }
+}
+```
+
+- stderr：
+
+```
+提示：没装 requests，本次用标准库 urllib；建议 pip install -r requirements.txt
+```
+### 16. 中文不分词，那 top_words 里的中文统计还有参考价值吗？
+
+- 退出码：0
+- 输出：
+
+```
+{
+  "question": "中文不分词，那 top_words 里的中文统计还有参考价值吗？",
+  "answer": "文档里没有。资料只说明了不做中文分词的具体做法和后果（`top_words` 里中文按单字统计、高频单字会占掉名额、看不出词组），见 docs/scope.md:31 和 docs/scope.md:40，但没有对「是否还有参考价值」作出评价。",
+  "sources": [
+    "docs/scope.md:31",
+    "docs/scope.md:40",
+    "docs/notes.txt:2"
+  ],
+  "latency": 0.56,
+  "tokens": {
+    "prompt": 218,
+    "completion": 65
+  }
+}
+```
+
+- stderr：
+
+```
+提示：没装 requests，本次用标准库 urllib；建议 pip install -r requirements.txt
+```
+### 17. 社团什么时候招新？
+
+- 退出码：0
+- 输出：
+
+```
+{
+  "question": "社团什么时候招新？",
+  "answer": "文档里没有",
+  "sources": [],
+  "latency": 0.0,
+  "tokens": null
+}
+```
+
+- stderr：
+
+```
+
+```
+### 18. 社团经费从哪里来？
+
+- 退出码：0
+- 输出：
+
+```
+{
+  "question": "社团经费从哪里来？",
+  "answer": "文档里没有",
+  "sources": [],
+  "latency": 0.0,
+  "tokens": null
+}
+```
+
+- stderr：
+
+```
+
+```
+### 19. 社团的成立时间是什么时候？
+
+- 退出码：0
+- 输出：
+
+```
+{
+  "question": "社团的成立时间是什么时候？",
+  "answer": "文档里没有",
+  "sources": [],
+  "latency": 0.0,
+  "tokens": null
+}
+```
+
+- stderr：
+
+```
+
+```
+### 20. 这个呢？
+
+- 退出码：0
+- 输出：
+
+```
+{
+  "question": "这个呢？",
+  "answer": "文档里没有",
+  "sources": [
+    "docs/scope.md:3"
+  ],
+  "latency": 0.58,
+  "tokens": {
+    "prompt": 135,
+    "completion": 3
+  }
+}
+```
+
+- stderr：
+
+```
+提示：没装 requests，本次用标准库 urllib；建议 pip install -r requirements.txt
+```
